@@ -1,0 +1,53 @@
+{
+  "HTML5 Boilerplate": {
+    "prefix": ["!", "!!", "html:5", "html5", "html"],
+    "body": [
+      "<!DOCTYPE html>",
+      "<html lang=\"${1:en}\">",
+      "<head>",
+      "\t<meta charset=\"UTF-8\">",
+      "\t<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">",
+      "\t<title>${2:Document}</title>",
+      "</head>",
+      "<body>",
+      "\t$0",
+      "</body>",
+      "</html>"
+    ],
+    "description": "HTML5 basic structure (! / html:5)"
+  },
+  "HTML5 Boilerplate with CSS/JS": {
+    "prefix": "html:5css",
+    "body": [
+      "<!DOCTYPE html>",
+      "<html lang=\"${1:en}\">",
+      "<head>",
+      "\t<meta charset=\"UTF-8\">",
+      "\t<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">",
+      "\t<title>${2:Document}</title>",
+      "\t<link rel=\"stylesheet\" href=\"${3:styles.css}\">",
+      "</head>",
+      "<body>",
+      "\t$0",
+      "\t<script src=\"${4:script.js}\"></script>",
+      "</body>",
+      "</html>"
+    ],
+    "description": "HTML5 + linked CSS and JS"
+  },
+  "link css": {
+    "prefix": ["link:css", "link"],
+    "body": ["<link rel=\"stylesheet\" href=\"${1:styles.css}\">"],
+    "description": "Stylesheet link"
+  },
+  "script src": {
+    "prefix": "script:src",
+    "body": ["<script src=\"${1:script.js}\"></script>"],
+    "description": "External script"
+  },
+  "meta viewport": {
+    "prefix": "viewport",
+    "body": ["<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">"],
+    "description": "Viewport meta"
+  }
+}

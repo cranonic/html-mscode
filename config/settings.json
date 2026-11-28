@@ -1,0 +1,96 @@
+{
+  "lsp.html.enabled": {
+    "title": "Enable HTML Language Features",
+    "type": "boolean",
+    "default": true,
+    "description": "Master switch. When on, MS Code auto-installs vscode-html-language-server (no manual npm/pkg needed)."
+  },
+  "html.suggest.enabled": {
+    "title": "HTML Completions",
+    "type": "boolean",
+    "default": true,
+    "description": "Tag, attribute and value IntelliSense from the HTML language server."
+  },
+  "html.pathCompletion": {
+    "title": "Path Completion",
+    "type": "boolean",
+    "default": true,
+    "description": "Suggest local files/folders for src, href, and similar attributes."
+  },
+  "html.hover.enabled": {
+    "title": "HTML Hover",
+    "type": "boolean",
+    "default": true,
+    "description": "Show documentation on hover for tags and attributes. Master switch for hover widget."
+  },
+  "html.hover.references": {
+    "title": "Show MDN Reference",
+    "type": "select",
+    "default": "both",
+    "enum": ["both", "hover", "completion", "off"],
+    "enumItemLabels": [
+      "Both (hover + completer)",
+      "Hover only (cursor on tag/attr)",
+      "Completer only (selected suggestion)",
+      "Off"
+    ],
+    "description": "Where to show MDN Web Docs links and reference text.\n\n• **Both** — cursor hover and when a completion item is selected\n• **Hover only** — only when the cursor rests on a tag/attribute\n• **Completer only** — only in the suggestion detail panel\n• **Off** — no MDN reference (links stay faded / non-clickable)"
+  },
+  "html.hover.delay": {
+    "title": "Hover Reference Delay",
+    "type": "number",
+    "default": 0.3,
+    "minimum": 0,
+    "maximum": 5,
+    "description": "Seconds to keep the cursor on a tag/attribute before the hover/reference popup appears. Only applies while HTML Hover is enabled. (Also respects Editor › Hover: Delay when larger.)"
+  },
+  "html.validate.enabled": {
+    "title": "HTML Validation",
+    "type": "boolean",
+    "default": true,
+    "description": "Underline invalid tags / structure."
+  },
+  "html.validate.scripts": {
+    "title": "Validate Embedded Scripts",
+    "type": "boolean",
+    "default": true,
+    "description": "Lint JavaScript inside <script> blocks (embedded mode)."
+  },
+  "html.validate.styles": {
+    "title": "Validate Embedded Styles",
+    "type": "boolean",
+    "default": true,
+    "description": "Lint CSS inside <style> blocks (embedded mode)."
+  },
+  "html.format.enable": {
+    "title": "HTML Formatting",
+    "type": "boolean",
+    "default": true,
+    "description": "Format Document / Format Selection for HTML."
+  },
+  "html.autoClosingTags": {
+    "title": "Auto Closing Tags",
+    "type": "boolean",
+    "default": true,
+    "description": "Insert matching closing tags automatically."
+  },
+  "html.linkedEditing": {
+    "title": "Linked Editing (Auto-Rename Tags)",
+    "type": "boolean",
+    "default": true,
+    "description": "Rename opening and closing tags together."
+  },
+  "html.emmet.enabled": {
+    "title": "Emmet Abbreviations",
+    "type": "boolean",
+    "default": true,
+    "description": "Enable built-in Emmet expander (command: HTML: Expand Emmet Abbreviation). No extra install."
+  },
+  "html.trace.server": {
+    "title": "HTML Language Server Trace",
+    "type": "select",
+    "default": "off",
+    "enum": ["off", "messages", "verbose"],
+    "description": "Trace level for debugging the language server process."
+  }
+}

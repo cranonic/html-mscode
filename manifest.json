@@ -1,0 +1,49 @@
+{
+  "id": "language-support.html",
+  "name": "HTML5",
+  "description": "HTML language support with auto-install LSP, Emmet abbreviations, path completion, hover, formatting, validation, and embedded CSS/JS — no manual install required.",
+  "version": "1.1.1",
+  "category": "Language Support",
+  "tags": ["html", "html5", "web", "emmet", "intellisense", "lsp"],
+  "activates": ["html"],
+  "icon": "image/icon.png",
+  "iconColor": "#E44D26",
+  "iconLetter": "H",
+  "main": "dist/main.js",
+  "source": "src/main.js",
+  "readme": "README.md",
+  "changelog": "CHANGELOG.md",
+  "license": "LICENSE.txt",
+  "contributes": {
+    "languages": [
+      {
+        "id": "html",
+        "extensions": [".html", ".htm", ".xhtml", ".shtml"],
+        "aliases": ["HTML", "html"]
+      }
+    ],
+    "snippets": [
+      {
+        "language": "html",
+        "path": "./snippets.json"
+      }
+    ],
+    "commands": [
+      {
+        "id": "html.restartLanguageServer",
+        "title": "HTML: Restart Language Server",
+        "icon": "refresh"
+      },
+      {
+        "id": "html.expandEmmet",
+        "title": "HTML: Expand Emmet Abbreviation",
+        "icon": "code"
+      },
+      {
+        "id": "editor.emmet.action.expandAbbreviation",
+        "title": "Emmet: Expand Abbreviation"
+      }
+    ],
+    "configuration": "config/settings.json"
+  }
+}
