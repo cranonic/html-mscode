@@ -9,7 +9,7 @@
 | HTML Boilerplate (`!` / `html:5`) | ✅ | Snippets |
 | Auto-Completion | ✅ | HTML Language Server |
 | Auto-Close / Auto-Rename tags | ✅ | Monaco + LS linked editing |
-| **Emmet abbreviations** | ✅ | Built-in pure-JS expander + rich snippets (`ul>li*5`, `div.container>p`, etc.) |
+| **Emmet abbreviations** | ✅ | Official `emmet` engine (same as VS Code): `!`, `html:5`, `ul>li*5`, `p#foo`, `div.container>p`, … |
 | **Path completion** | ✅ | HTML LS (`src` / `href` …) — setting `html.pathCompletion` |
 | Hover (MDN-style) | ✅ | Language Server |
 | Formatting | ✅ | Language Server |
@@ -24,7 +24,7 @@
 
 Supported patterns: tags, `#id`, `.class`, `>`, `+`, `*N`, groups `()`, `[attr=value]`, `{text}`.
 
-Static Emmet-style snippets are also available in the completion list (`ul>li*5`, `html:5`, …).
+Emmet suggestions appear in the completion list only in element text (never inside tags, attribute values, comments, `<script>` or `<style>`). The extension ships no default snippets, like VS Code.
 
 ## Settings
 
