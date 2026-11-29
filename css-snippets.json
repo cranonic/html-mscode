@@ -1,0 +1,116 @@
+{
+  "Important": {
+    "prefix": "!imp",
+    "body": ["!important"],
+    "description": "Insert !important override"
+  },
+  "Media Query (Max Width)": {
+    "prefix": "@media",
+    "body": [
+      "@media (${1:max-width: 768px}) {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Responsive @media query block"
+  },
+  "Media Query (Prefers Color Scheme)": {
+    "prefix": "@media-dark",
+    "body": [
+      "@media (prefers-color-scheme: ${1|dark,light|}) {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Color-scheme @media query block"
+  },
+  "Keyframes Animation": {
+    "prefix": "@keyframes",
+    "body": [
+      "@keyframes ${1:fadeIn} {",
+      "\t0% {",
+      "\t\t${2:opacity: 0;}",
+      "\t}",
+      "\t100% {",
+      "\t\t${3:opacity: 1;}",
+      "\t}",
+      "}$0"
+    ],
+    "description": "CSS @keyframes animation block"
+  },
+  "Font Face": {
+    "prefix": "@font-face",
+    "body": [
+      "@font-face {",
+      "\tfont-family: '${1:CustomFont}';",
+      "\tsrc: url('${2:./fonts/font.woff2}') format('woff2');",
+      "\tfont-weight: ${3:400};",
+      "\tfont-style: ${4:normal};",
+      "\tfont-display: swap;",
+      "}$0"
+    ],
+    "description": "Custom web font @font-face declaration"
+  },
+  "Supports Feature Query": {
+    "prefix": "@supports",
+    "body": [
+      "@supports (${1:display: grid}) {",
+      "\t$0",
+      "}"
+    ],
+    "description": "CSS @supports feature query"
+  },
+  "Container Query": {
+    "prefix": "@container",
+    "body": [
+      "@container (${1:min-width: 400px}) {",
+      "\t$0",
+      "}"
+    ],
+    "description": "CSS @container query block"
+  },
+  "CSS Custom Properties Root": {
+    "prefix": ":root",
+    "body": [
+      ":root {",
+      "\t--${1:primary}: ${2:#3b82f6};",
+      "\t$0",
+      "}"
+    ],
+    "description": "Define CSS custom properties on :root"
+  },
+  "Flexbox Center": {
+    "prefix": "flex-center",
+    "body": [
+      "display: flex;",
+      "align-items: center;",
+      "justify-content: center;$0"
+    ],
+    "description": "Center children vertically and horizontally with Flexbox"
+  },
+  "CSS Grid Auto-Fit": {
+    "prefix": "grid-autofit",
+    "body": [
+      "display: grid;",
+      "grid-template-columns: repeat(auto-fit, minmax(${1:240px}, 1fr));",
+      "gap: ${2:1rem};$0"
+    ],
+    "description": "Responsive CSS Grid with auto-fit columns"
+  },
+  "Region Folding": {
+    "prefix": "region",
+    "body": [
+      "/* #region ${1:Section} */",
+      "$0",
+      "/* #endregion */"
+    ],
+    "description": "Foldable CSS comment region"
+  },
+  "SCSS Mixin": {
+    "prefix": "@mixin",
+    "body": [
+      "@mixin ${1:name}(${2:$arg}) {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Define an SCSS @mixin"
+  }
+}

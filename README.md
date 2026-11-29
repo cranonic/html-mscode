@@ -1,55 +1,14 @@
-# HTML5 Language Support for MS Code
+# HTML & CSS Language Support for MS Code
 
-**Zero manual install.** Opening an `.html` file triggers automatic install of `vscode-langservers-extracted` via the extension `postInstall` (nodejs/npm packages + npm global into `$PREFIX`).
+Full VS Code–grade HTML5, CSS, SCSS, and Less language support for MS Code.
 
 ## Features
 
-| Feature | Status | How |
-|---------|--------|-----|
-| HTML Boilerplate (`!` / `html:5`) | ✅ | Snippets |
-| Auto-Completion | ✅ | HTML Language Server |
-| Auto-Close / Auto-Rename tags | ✅ | Monaco + LS linked editing |
-| **Emmet abbreviations** | ✅ | Official `emmet` engine (same as VS Code): `!`, `html:5`, `ul>li*5`, `p#foo`, `div.container>p`, … |
-| **Path completion** | ✅ | HTML LS (`src` / `href` …) — setting `html.pathCompletion` |
-| Hover (MDN-style) | ✅ | Language Server |
-| Formatting | ✅ | Language Server |
-| Linting / Validation | ✅ | Language Server diagnostics |
-| **CSS & JS integration** | ✅ | Embedded `<style>` / `<script>` validation + suggest |
-
-## Emmet usage
-
-1. Type an abbreviation, e.g. `ul>li*5` or `div.container>header+main>p*3`
-2. Run command **HTML: Expand Emmet Abbreviation**  
-   (also registered as `editor.emmet.action.expandAbbreviation`)
-
-Supported patterns: tags, `#id`, `.class`, `>`, `+`, `*N`, groups `()`, `[attr=value]`, `{text}`.
-
-Emmet suggestions appear in the completion list only in element text (never inside tags, attribute values, comments, `<script>` or `<style>`). The extension ships no default snippets, like VS Code.
-
-## Settings
-
-Search `html` or `lsp.html`:
-
-- `lsp.html.enabled` — master switch (auto-install when needed)
-- `html.suggest.enabled` / `html.pathCompletion`
-- `html.hover.enabled` / `html.validate.*` / `html.format.enable`
-- `html.autoClosingTags` / `html.linkedEditing`
-- `html.emmet.enabled`
-- `html.trace.server`
-
-## Commands
-
-- **HTML: Restart Language Server**
-- **HTML: Expand Emmet Abbreviation**
-
-## Install notes (automatic)
-
-On first use the process manager runs:
-
-```sh
-pkg install nodejs npm   # if needed
-npm install -g --prefix "$PREFIX" vscode-langservers-extracted
-# + writes $PREFIX/bin/vscode-html-language-server shim
-```
-
-User does **not** need to run any of this by hand.
+- **Completions**: CSS properties, values, units, color keywords, HTML tags, pseudo-classes (`:hover`, `:nth-child()`), pseudo-elements (`::before`), at-rules (`@media`, `@import`, `@keyframes`, `@font-face`), `!important` & `@media` snippets, SCSS `$variables`/`@mixin`/`@include`/functions, Less `@variables`, and workspace path completions (`url()`, `@import`, `href`, `src`).
+- **HTML ↔ CSS Selector Intelligence**: Automatically detects HTML tags, classes, and IDs from linked HTML files (`<link rel="stylesheet">`) or the current HTML page's `<style>` block — supporting `.class`, `#id`, `div.class`, `div#id`, and `div#myid.class`. Strictly excluded inside inline `style="..."` attributes.
+- **Hover**: MDN descriptions, MDN documentation links, browser compatibility tables, CSS syntax, selector specificity `(a, b, c)`, and matched HTML elements.
+- **Color Tools**: Inline color swatches (`#fff`, `rgb()`, `hsl()`, named colors), interactive color picker, and Hex ⇄ RGB ⇄ HSL format switching.
+- **Diagnostics (Lint)**: Syntax errors plus all `css.lint.*` rules (`unknownProperties`, `duplicateProperties`, `emptyRules`, `important`, `compatibleVendorPrefixes`, `vendorPrefix`, `zeroUnits`, `universalSelector`, `float`, `idSelector`, etc.), configurable via `ignore` / `warning` / `error`, plus `css.customData`.
+- **Navigation & Editing**: Go to Definition, Find References, Document Highlight, Rename, Document Symbols (outline/breadcrumbs merged with HTML), Folding Ranges (`{}` & `/* #region */`), Selection Ranges, Document Links, and Quick Fix Code Actions (vendor prefixes, `0px` → `0`, duplicates, empty rules).
+- **Formatting**: Full document & range formatting (`newlineBetweenRules`, `newlineBetweenSelectors`, `spaceAroundSelectorSeparator`, `braceStyle`, etc.).
+- **Embedded CSS & Emmet**: Full CSS features inside HTML `<style>` and `style="..."`, plus HTML & CSS Emmet abbreviations (`ul>li*3`, `m10` → `margin: 10px;`, `df` → `display: flex;`).

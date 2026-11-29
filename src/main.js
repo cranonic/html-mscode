@@ -1,161 +1,99 @@
-// main.js — HTML5 Language Features (vscode-html-language-server + built-in Emmet)
-// Zero manual install: packages + postInstall auto-provision everything.
+// main.js — HTML5 + CSS / SCSS / Less Language Features
+// Dual-mode LSP:
+//   - Built-in Web Worker (default, zero install, instant in browser & Android)
+//   - External Terminal LSP (vscode-langservers-extracted in Alpine / native Termux)
 //
-// plan.md coverage:
-//   ✓ HTML Boilerplate          → snippets only (! / !! / html:5 / link…)
-//   ✓ Auto-Completion           → HTML LS (tags after <) + Emmet completer (bare p, li>p*3)
-//   ✓ Auto-Close / Auto-Rename  → LS insert closes tags + linkedEditing
-//   ✓ Emmet Abbreviations       → completion list + Ctrl+E expand
-//   ✓ Path Completion           → HTML LS document links / path suggest
-//   ✓ Hover Information         → MDN-style from LS
-//   ✓ Code Formatting           → LS
-//   ✓ Linting & Validation      → LS diagnostics
-//   ✓ CSS & JS integration      → embedded modes in HTML LS
-//
-// Flow:
-//   activate → registerServer(['html']) → useLspSync boots on .html focus
-//   packages/postInstall install vscode-langservers-extracted automatically
+// Full CSS/SCSS/Less + HTML coverage:
+//   ✓ Completion: properties, values, units, colors, selectors, pseudo-classes/elements,
+//                 at-rules, !important, @media blocks, SCSS $var/@mixin/@include, Less @var,
+//                 workspace path completion (url(), @import, href, src)
+//   ✓ HTML ↔ CSS selector intelligence: `.class`, `#id`, `div.class`, `div#id`, `div#id.class`
+//                 from linked HTML or `<style>` (strictly suppressed in inline `style="..."`)
+//   ✓ Hover: MDN descriptions, MDN links, browser support, CSS syntax, selector specificity
+//   ✓ Colors: inline color swatches + interactive color picker (hex ⇄ rgb ⇄ hsl)
+//   ✓ Diagnostics: full css.lint.* rules + syntax errors + css.customData
+//   ✓ Navigation & Edit: Definition, References, Highlight, Rename, Document Symbols,
+//                 Folding (`{}` + `#region`), Selection Range, Links, Quick Fix Code Actions
+//   ✓ Formatting: document & range formatting (newlineBetweenRules, spaceAroundSelectorSeparator, etc.)
+//   ✓ Emmet: HTML (`ul>li*3`) AND CSS (`m10` → `margin: 10px;`, `df` → `display: flex;`)
 
-import { window, lsp, commands } from '@mscode/api';
+import { window, lsp, commands, workspace } from '@mscode/api';
 import emmetExpand, { extract as emmetExtract } from 'emmet';
+import { WEB_LANGS, buildServerConfig } from '../serverConfig.js';
 
-const HTML_LANGS = ['html'];
+// ─── Context detection for HTML vs CSS Emmet ─────────────────────────────────
 
-// ─── Robust auto-install (user never runs npm/pkg by hand) ───────────────────
+function detectEmmetSyntaxAtOffset(fullText, offset, languageId) {
+    const lang = String(languageId || '').toLowerCase();
+    if (lang === 'css' || lang === 'scss' || lang === 'less') {
+        return { type: 'stylesheet', syntax: lang };
+    }
 
-function buildServerConfig() {
-    // Same pattern as TypeScript / Python: short serverCmd + postInstall shim.
-    return {
-        packages: ['nodejs', 'npm'],
-        postInstall: [
-            // Android: $PREFIX/bin/node is not directly executable (targetSdk>28) →
-            // npm lifecycle scripts fail with "Permission denied" and leave core-js
-            // incomplete. Always use --ignore-scripts; core-js postinstall is optional.
-            'echo "[HTML-ext] Reinstalling vscode-langservers-extracted (--ignore-scripts)…"',
-            'npm uninstall -g --prefix "$PREFIX" vscode-langservers-extracted 2>/dev/null || true',
-            'rm -rf "$PREFIX/lib/node_modules/vscode-langservers-extracted" 2>/dev/null || true',
-            'npm install -g --prefix "$PREFIX" --ignore-scripts vscode-langservers-extracted',
-            // Repair nested deps without running postinstall scripts
-            'PKG="$PREFIX/lib/node_modules/vscode-langservers-extracted"; ' +
-                'if [ -d "$PKG" ]; then ' +
-                '  echo "[HTML-ext] nested npm install --ignore-scripts…"; ' +
-                '  (cd "$PKG" && npm install --omit=dev --ignore-scripts) || true; ' +
-                '  (cd "$PKG" && npm install core-js@3 --no-save --ignore-scripts) || true; ' +
-                'fi',
-            'echo "[HTML-ext] verify tree:"',
-            'ls -la "$PREFIX/lib/node_modules/vscode-langservers-extracted/lib/html-language-server/node/" 2>&1 | head -15 || true',
-            'ls -la "$PREFIX/lib/node_modules/vscode-langservers-extracted/node_modules/core-js/internals/" 2>&1 | head -10 || true',
-            'test -f "$PREFIX/lib/node_modules/vscode-langservers-extracted/lib/html-language-server/node/htmlServerMain.js"',
-            'test -f "$PREFIX/lib/node_modules/vscode-langservers-extracted/node_modules/core-js/internals/to-string-tag-support.js" ' +
-                '|| test -f "$PREFIX/lib/node_modules/core-js/internals/to-string-tag-support.js"',
-        ],
-        // Require both server entry AND complete core-js (skip broken installs)
-        checkCmd:
-            'test -f "$PREFIX/lib/node_modules/vscode-langservers-extracted/lib/html-language-server/node/htmlServerMain.js" && ' +
-            '( test -f "$PREFIX/lib/node_modules/vscode-langservers-extracted/node_modules/core-js/internals/to-string-tag-support.js" ' +
-            '|| test -f "$PREFIX/lib/node_modules/core-js/internals/to-string-tag-support.js" )',
-        serverCmd: 'vscode-html-language-server --stdio',
+    // For HTML documents, detect whether caret is inside <style>...</style> or style="..."
+    const before = fullText.slice(0, offset);
+    const lastStyleOpen = before.lastIndexOf('<style');
+    const lastStyleClose = before.lastIndexOf('</style');
+    if (lastStyleOpen !== -1 && lastStyleOpen > lastStyleClose) {
+        const openTagEnd = before.indexOf('>', lastStyleOpen);
+        if (openTagEnd !== -1 && openTagEnd < offset) {
+            const openTag = before.slice(lastStyleOpen, openTagEnd).toLowerCase();
+            if (openTag.includes('scss')) return { type: 'stylesheet', syntax: 'scss' };
+            if (openTag.includes('less')) return { type: 'stylesheet', syntax: 'less' };
+            return { type: 'stylesheet', syntax: 'css' };
+        }
+    }
 
-        resolveOptions: resolveHtmlOptions,
-    };
+    // Inline style="..." or style='...'
+    const lastOpenBracket = before.lastIndexOf('<');
+    const lastCloseBracket = before.lastIndexOf('>');
+    if (lastOpenBracket > lastCloseBracket) {
+        const insideTag = before.slice(lastOpenBracket);
+        if (/\bstyle\s*=\s*"[^"]*$/i.test(insideTag) || /\bstyle\s*=\s*'[^']*$/i.test(insideTag)) {
+            return { type: 'stylesheet', syntax: 'css' };
+        }
+    }
+
+    return { type: 'markup', syntax: 'html' };
 }
 
-function resolveHtmlOptions(settings) {
-    const s = settings || {};
-    const get = (key, fallback) =>
-        s[key] !== undefined && s[key] !== null ? s[key] : fallback;
-
-    // html.hover.references: both | hover | completion | off
-    const refMode = String(get('html.hover.references', 'both')).toLowerCase();
-    const hoverMaster = get('html.hover.enabled', true) !== false;
-    const showHoverDocs =
-        hoverMaster && (refMode === 'both' || refMode === 'hover');
-    const showCompletionDocs =
-        hoverMaster && (refMode === 'both' || refMode === 'completion');
-
-    return {
-        completion: get('html.suggest.enabled', true) || get('lsp.html.enabled', true),
-        // Register Monaco hover when hover master is on (docs may still be empty if refMode=completion)
-        hover: hoverMaster && refMode !== 'off',
-        validate: get('html.validate.enabled', true),
-        format: get('html.format.enable', true),
-        linkedEditing: get('html.linkedEditing', true),
-        documentLink: true, // path / href / src links
-        definition: true,
-
-        // Passed through to client completion mapping (strip docs if not wanted)
-        htmlCompletionDocumentation: showCompletionDocs,
-
-        // vscode-html-languageservice style options
-        html: {
-            format: { enable: get('html.format.enable', true) },
-            hover: {
-                documentation: showHoverDocs,
-                references: showHoverDocs,
-            },
-            suggest: {
-                html5: get('html.suggest.enabled', true),
-                // Path-ish completions for attributes
-                path: get('html.pathCompletion', true),
-            },
-            validate: {
-                scripts: get('html.validate.scripts', true),
-                styles: get('html.validate.styles', true),
-            },
-            autoClosingTags: get('html.autoClosingTags', true),
-            // Embedded CSS / JS inside <style> / <script>
-            trace: { server: get('html.trace.server', 'off') },
-        },
-
-        css: {
-            validate: get('html.validate.styles', true),
-        },
-        javascript: {
-            validate: get('html.validate.scripts', true),
-        },
-
-        'html.trace.server': get('html.trace.server', 'off'),
-    };
-}
-
-// ─── Emmet (official `emmet` package — same expander VS Code uses) ───────────
-
-function expandEmmet(abbr) {
+function expandEmmet(abbr, emmetMode) {
     abbr = String(abbr || '').trim();
     if (!abbr) return null;
     try {
-        // Default `output.field` drops tab stops, which is what a plain text replace needs.
-        return emmetExpand(abbr, { type: 'markup', syntax: 'html' });
+        return emmetExpand(abbr, {
+            type: emmetMode.type,
+            syntax: emmetMode.syntax,
+        });
     } catch (e) {
-        console.warn('[HTML5 Emmet] expand failed:', e && e.message);
+        console.warn('[HTML/CSS Emmet] expand failed:', e && e.message);
         return null;
     }
 }
 
-/**
- * Read abbreviation left of cursor (word-like token with emmet chars).
- */
 function abbreviationBeforeCursor(editor) {
     const doc = editor.document;
     const full = doc.getText();
     const cur = editor.cursor || { line: 1, column: 1 };
-    // Approximate offset from line/col (1-based)
     const lines = full.split('\n');
     let offset = 0;
     for (let li = 0; li < cur.line - 1 && li < lines.length; li++) {
         offset += lines[li].length + 1;
     }
     offset += Math.max(0, (cur.column || 1) - 1);
+
+    const emmetMode = detectEmmetSyntaxAtOffset(full, offset, doc.languageId);
     const lineStart = full.lastIndexOf('\n', offset - 1) + 1;
     const lineText = full.slice(lineStart, offset);
-    // VS Code's own rule: the abbreviation is whatever `emmet.extract` finds left of the caret.
-    const found = emmetExtract(lineText, lineText.length, { type: 'markup', lookAhead: false });
+
+    const found = emmetExtract(lineText, lineText.length, {
+        type: emmetMode.type,
+        lookAhead: false,
+    });
     if (!found || !found.abbreviation) return null;
     const len = found.abbreviation.length;
     return {
         abbr: found.abbreviation,
-        startOffset: offset - len,
-        endOffset: offset,
+        emmetMode,
         startLine: cur.line,
         startCol: (cur.column || 1) - len,
         endLine: cur.line,
@@ -169,9 +107,6 @@ function runExpandEmmet() {
         window.showErrorMessage('No active editor for Emmet expand.');
         return;
     }
-    if (editor.document.languageId && editor.document.languageId !== 'html') {
-        // still allow in html-ish buffers
-    }
 
     const info = abbreviationBeforeCursor(editor);
     if (!info) {
@@ -179,14 +114,11 @@ function runExpandEmmet() {
         return;
     }
 
-    const expanded = expandEmmet(info.abbr);
+    const expanded = expandEmmet(info.abbr, info.emmetMode);
     if (!expanded) {
         window.showErrorMessage(`Could not expand Emmet: ${info.abbr}`);
         return;
     }
-
-    // Prefer first empty tag as cursor target → use $0 style by putting cursor after open of first leaf
-    const text = expanded;
 
     editor.edit((editBuilder) => {
         editBuilder.replace(
@@ -194,65 +126,99 @@ function runExpandEmmet() {
             Math.max(1, info.startCol),
             info.endLine,
             info.endCol,
-            text,
+            expanded,
         );
     });
 
-    window.showInformationMessage(`Emmet: ${info.abbr}`);
+    window.showInformationMessage(`Emmet (${info.emmetMode.syntax}): ${info.abbr}`);
 }
 
 // ─── Activate ────────────────────────────────────────────────────────────────
 
-export function activate(context) {
-    console.log('[HTML5] Activating — auto-install LSP + Emmet…');
-    window.showInformationMessage('HTML5 Extension active (auto-install, Emmet, path, embedded CSS/JS). Ctrl+E expands Emmet.');
+function registerWebServers(context) {
+    // Register HTML and CSS/SCSS/Less with per-language terminal fallback command
+    const htmlReg = lsp.registerServer(['html'], buildServerConfig('html'));
+    const cssReg = lsp.registerServer(['css', 'scss', 'less'], buildServerConfig('css'));
 
-    const config = buildServerConfig();
-    const registration = lsp.registerServer(HTML_LANGS, config);
-
-    if (registration && typeof registration.dispose === 'function') {
-        context.subscriptions.push(registration);
-    } else {
+    for (const reg of [htmlReg, cssReg]) {
+        if (reg && typeof reg.dispose === 'function') {
+            context.subscriptions.push(reg);
+        }
+    }
+    if (!htmlReg?.dispose && !cssReg?.dispose) {
         context.subscriptions.push({
             dispose: () => {
                 try {
-                    lsp.unregisterServer(HTML_LANGS);
+                    lsp.unregisterServer(WEB_LANGS);
                 } catch (_) {}
             },
         });
     }
+}
 
-    const restartCmd = commands.registerCommand('html.restartLanguageServer', () => {
+export function activate(context) {
+    console.log('[HTML & CSS] Activating — Web Worker + Terminal LSP + HTML/CSS Emmet…');
+    registerWebServers(context);
+
+    const restartServer = () => {
         try {
             if (typeof lsp.stopServer === 'function') {
-                for (const lang of HTML_LANGS) lsp.stopServer(lang);
+                for (const lang of WEB_LANGS) lsp.stopServer(lang);
             }
-            lsp.unregisterServer(HTML_LANGS);
+            lsp.unregisterServer(WEB_LANGS);
         } catch (_) {}
 
-        const reg = lsp.registerServer(HTML_LANGS, buildServerConfig());
-        if (reg && reg.dispose) context.subscriptions.push(reg);
+        registerWebServers(context);
 
+        try {
+            if (typeof globalThis.window !== 'undefined') {
+                globalThis.window.dispatchEvent(
+                    new CustomEvent('ms-lsp-restart', { detail: { langs: WEB_LANGS } }),
+                );
+            }
+        } catch (_) {}
+
+        window.showInformationMessage('HTML & CSS language server restarting…');
+    };
+
+    const restartHtmlCmd = commands.registerCommand('html.restartLanguageServer', restartServer);
+    const restartCssCmd = commands.registerCommand('css.restartLanguageServer', restartServer);
+
+    const selectModeCmd = commands.registerCommand('html.selectServerMode', () => {
+        const cfg = workspace?.getConfiguration?.('html');
+        const current = cfg?.get?.('server.mode', 'web-worker') || 'web-worker';
+        const next = current === 'terminal' ? 'web-worker' : 'terminal';
+        if (typeof cfg?.update === 'function') {
+            cfg.update('server.mode', next);
+        }
+        try {
+            if (typeof globalThis.window !== 'undefined') {
+                globalThis.window.dispatchEvent(
+                    new CustomEvent('ms-lsp-restart', { detail: { langs: WEB_LANGS, mode: next } }),
+                );
+            }
+        } catch (_) {}
         window.showInformationMessage(
-            'HTML language server reloaded. Reopen the tab to reconnect (install runs automatically if needed).',
+            next === 'terminal'
+                ? 'HTML & CSS LSP switched to Terminal mode (vscode-langservers-extracted).'
+                : 'HTML & CSS LSP switched to Built-in Web Worker mode.',
         );
     });
 
-    const emmetCmd = commands.registerCommand('html.expandEmmet', () => {
-        runExpandEmmet();
-    });
+    const emmetCmd = commands.registerCommand('html.expandEmmet', runExpandEmmet);
+    const emmetAlias = commands.registerCommand('editor.emmet.action.expandAbbreviation', runExpandEmmet);
 
-    // Alias familiar to VS Code users
-    const emmetAlias = commands.registerCommand('editor.emmet.action.expandAbbreviation', () => {
-        runExpandEmmet();
-    });
+    context.subscriptions.push(
+        restartHtmlCmd,
+        restartCssCmd,
+        selectModeCmd,
+        emmetCmd,
+        emmetAlias,
+    );
 
-    context.subscriptions.push(restartCmd, emmetCmd, emmetAlias);
-
-    console.log('[Extension: HTML5] Ready — zero manual install.');
+    console.log('[Extension: HTML & CSS] Ready.');
 }
 
 export function deactivate() {
-    window.showInformationMessage('HTML5 Extension deactivated.');
-    console.log('[Extension: HTML5] Shutting down.');
+    console.log('[Extension: HTML & CSS] Shutting down.');
 }

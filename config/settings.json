@@ -1,9 +1,38 @@
 {
+  "html.server.mode": {
+    "title": "HTML & CSS Language Server Mode",
+    "type": "select",
+    "default": "web-worker",
+    "enum": ["web-worker", "terminal"],
+    "enumItemLabels": [
+      "Built-in Web Worker (Recommended — instant, offline)",
+      "External Terminal (vscode-langservers-extracted)"
+    ],
+    "description": "Run the bundled VS Code HTML/CSS/SCSS/Less language services in a Web Worker (works immediately in browser & Android) or use external terminal language servers."
+  },
   "lsp.html.enabled": {
     "title": "Enable HTML Language Features",
     "type": "boolean",
     "default": true,
-    "description": "Master switch. When on, MS Code auto-installs vscode-html-language-server (no manual npm/pkg needed)."
+    "description": "Master switch for HTML IntelliSense, hover, validation, formatting, and embedded CSS."
+  },
+  "lsp.css.enabled": {
+    "title": "Enable CSS Language Features",
+    "type": "boolean",
+    "default": true,
+    "description": "Master switch for CSS IntelliSense, MDN hover, color swatches, linting, formatting, and navigation."
+  },
+  "lsp.scss.enabled": {
+    "title": "Enable SCSS Language Features",
+    "type": "boolean",
+    "default": true,
+    "description": "Master switch for SCSS variables, mixins, nesting, linting, and navigation."
+  },
+  "lsp.less.enabled": {
+    "title": "Enable Less Language Features",
+    "type": "boolean",
+    "default": true,
+    "description": "Master switch for Less variables, mixins, linting, and navigation."
   },
   "html.suggest.enabled": {
     "title": "HTML Completions",
@@ -15,13 +44,13 @@
     "title": "Path Completion",
     "type": "boolean",
     "default": true,
-    "description": "Suggest local files/folders for src, href, and similar attributes."
+    "description": "Suggest local files/folders for src, href, url(), and @import."
   },
   "html.hover.enabled": {
     "title": "HTML Hover",
     "type": "boolean",
     "default": true,
-    "description": "Show documentation on hover for tags and attributes. Master switch for hover widget."
+    "description": "Show documentation on hover for tags and attributes."
   },
   "html.hover.references": {
     "title": "Show MDN Reference",
@@ -34,7 +63,7 @@
       "Completer only (selected suggestion)",
       "Off"
     ],
-    "description": "Where to show MDN Web Docs links and reference text.\n\n• **Both** — cursor hover and when a completion item is selected\n• **Hover only** — only when the cursor rests on a tag/attribute\n• **Completer only** — only in the suggestion detail panel\n• **Off** — no MDN reference (links stay faded / non-clickable)"
+    "description": "Where to show MDN Web Docs links and reference text for HTML."
   },
   "html.hover.delay": {
     "title": "Hover Reference Delay",
@@ -42,7 +71,7 @@
     "default": 0.3,
     "minimum": 0,
     "maximum": 5,
-    "description": "Seconds to keep the cursor on a tag/attribute before the hover/reference popup appears. Only applies while HTML Hover is enabled. (Also respects Editor › Hover: Delay when larger.)"
+    "description": "Seconds to keep the cursor on a tag/attribute before the hover popup appears."
   },
   "html.validate.enabled": {
     "title": "HTML Validation",
@@ -54,13 +83,13 @@
     "title": "Validate Embedded Scripts",
     "type": "boolean",
     "default": true,
-    "description": "Lint JavaScript inside <script> blocks (embedded mode)."
+    "description": "Lint JavaScript inside <script> blocks."
   },
   "html.validate.styles": {
     "title": "Validate Embedded Styles",
     "type": "boolean",
     "default": true,
-    "description": "Lint CSS inside <style> blocks (embedded mode)."
+    "description": "Lint CSS inside <style> blocks and inline style=\"...\" attributes."
   },
   "html.format.enable": {
     "title": "HTML Formatting",
@@ -81,16 +110,255 @@
     "description": "Rename opening and closing tags together."
   },
   "html.emmet.enabled": {
-    "title": "Emmet Abbreviations",
+    "title": "Emmet Abbreviations (HTML & CSS)",
     "type": "boolean",
     "default": true,
-    "description": "Enable built-in Emmet expander (command: HTML: Expand Emmet Abbreviation). No extra install."
+    "description": "Enable built-in HTML and CSS Emmet completions and expansion (e.g., ul>li*3, m10 → margin: 10px;, df → display: flex;)."
   },
   "html.trace.server": {
-    "title": "HTML Language Server Trace",
+    "title": "HTML/CSS Language Server Trace",
     "type": "select",
     "default": "off",
     "enum": ["off", "messages", "verbose"],
-    "description": "Trace level for debugging the language server process."
+    "description": "Trace level for debugging the language server."
+  },
+
+  "css.validate": {
+    "title": "CSS: Validate",
+    "type": "boolean",
+    "default": true,
+    "description": "Enables or disables all CSS syntax and lint validations."
+  },
+  "scss.validate": {
+    "title": "SCSS: Validate",
+    "type": "boolean",
+    "default": true,
+    "description": "Enables or disables all SCSS syntax and lint validations."
+  },
+  "less.validate": {
+    "title": "Less: Validate",
+    "type": "boolean",
+    "default": true,
+    "description": "Enables or disables all Less syntax and lint validations."
+  },
+  "css.htmlSelectorSuggestions": {
+    "title": "CSS: HTML Selector Intelligence",
+    "type": "boolean",
+    "default": true,
+    "description": "Suggest HTML tags, classes (.foo), IDs (#bar), and compound selectors (div.foo, div#id.cls) from linked HTML files or the current HTML page's <style> block. Never suggests selectors inside inline style=\"...\"."
+  },
+  "css.completion.triggerPropertyValueCompletion": {
+    "title": "CSS: Trigger Property Value Completion",
+    "type": "boolean",
+    "default": true,
+    "description": "Trigger property value completions automatically after selecting a CSS property."
+  },
+  "css.completion.completePropertyWithSemicolon": {
+    "title": "CSS: Complete Property With Semicolon",
+    "type": "boolean",
+    "default": true,
+    "description": "Insert semicolon at the end of the line when completing CSS properties."
+  },
+  "css.hover.documentation": {
+    "title": "CSS: Hover Documentation",
+    "type": "boolean",
+    "default": true,
+    "description": "Show tag, property, value, and selector specificity documentation on hover."
+  },
+  "css.hover.references": {
+    "title": "CSS: Hover MDN References",
+    "type": "boolean",
+    "default": true,
+    "description": "Show MDN Web Docs links and browser support tables in CSS hover popups."
+  },
+  "css.format.enable": {
+    "title": "CSS: Format Enable",
+    "type": "boolean",
+    "default": true,
+    "description": "Enable/disable CSS/SCSS/Less document and range formatting."
+  },
+  "css.format.newlineBetweenRules": {
+    "title": "CSS Format: Newline Between Rules",
+    "type": "boolean",
+    "default": true,
+    "description": "Separate CSS rulesets by a blank line."
+  },
+  "css.format.newlineBetweenSelectors": {
+    "title": "CSS Format: Newline Between Selectors",
+    "type": "boolean",
+    "default": true,
+    "description": "Separate selectors with a new line."
+  },
+  "css.format.spaceAroundSelectorSeparator": {
+    "title": "CSS Format: Space Around Selector Separator",
+    "type": "boolean",
+    "default": false,
+    "description": "Ensure a space character around selector separators '>', '+', '~' (e.g., a > b)."
+  },
+  "css.format.braceStyle": {
+    "title": "CSS Format: Brace Style",
+    "type": "select",
+    "default": "collapse",
+    "enum": ["collapse", "expand"],
+    "description": "Put braces on the same line as rules ('collapse'), or on their own line ('expand')."
+  },
+  "css.format.preserveNewLines": {
+    "title": "CSS Format: Preserve New Lines",
+    "type": "boolean",
+    "default": true,
+    "description": "Whether existing line breaks before elements should be preserved."
+  },
+  "css.format.maxPreserveNewLines": {
+    "title": "CSS Format: Max Preserve New Lines",
+    "type": "number",
+    "default": 2,
+    "minimum": 0,
+    "maximum": 20,
+    "description": "Maximum number of line breaks to be preserved in one chunk."
+  },
+  "css.customData": {
+    "title": "CSS: Custom Data",
+    "type": "array",
+    "default": [],
+    "description": "A list of relative file paths (or inline CSSDataV1 objects) defining custom CSS properties, at-rules, pseudo-classes, and pseudo-elements."
+  },
+  "css.lint.unknownProperties": {
+    "title": "CSS Lint: Unknown Properties",
+    "type": "select",
+    "default": "warning",
+    "enum": ["ignore", "warning", "error"],
+    "description": "Unknown CSS property."
+  },
+  "css.lint.duplicateProperties": {
+    "title": "CSS Lint: Duplicate Properties",
+    "type": "select",
+    "default": "ignore",
+    "enum": ["ignore", "warning", "error"],
+    "description": "Do not use duplicate style definitions in the same ruleset."
+  },
+  "css.lint.emptyRules": {
+    "title": "CSS Lint: Empty Rules",
+    "type": "select",
+    "default": "warning",
+    "enum": ["ignore", "warning", "error"],
+    "description": "Do not use empty rulesets."
+  },
+  "css.lint.important": {
+    "title": "CSS Lint: !important",
+    "type": "select",
+    "default": "ignore",
+    "enum": ["ignore", "warning", "error"],
+    "description": "Avoid using !important; it indicates the specificity of the entire CSS has gotten out of control."
+  },
+  "css.lint.compatibleVendorPrefixes": {
+    "title": "CSS Lint: Compatible Vendor Prefixes",
+    "type": "select",
+    "default": "ignore",
+    "enum": ["ignore", "warning", "error"],
+    "description": "When using a vendor-specific prefix make sure to also include all other vendor-specific properties."
+  },
+  "css.lint.vendorPrefix": {
+    "title": "CSS Lint: Standard Vendor Prefix",
+    "type": "select",
+    "default": "warning",
+    "enum": ["ignore", "warning", "error"],
+    "description": "When using a vendor-specific prefix also include the standard property."
+  },
+  "css.lint.zeroUnits": {
+    "title": "CSS Lint: Zero With Units",
+    "type": "select",
+    "default": "ignore",
+    "enum": ["ignore", "warning", "error"],
+    "description": "No unit needed for zero values (e.g. 0px → 0)."
+  },
+  "css.lint.universalSelector": {
+    "title": "CSS Lint: Universal Selector",
+    "type": "select",
+    "default": "ignore",
+    "enum": ["ignore", "warning", "error"],
+    "description": "The universal selector (*) is known to be slow."
+  },
+  "css.lint.float": {
+    "title": "CSS Lint: Float",
+    "type": "select",
+    "default": "ignore",
+    "enum": ["ignore", "warning", "error"],
+    "description": "Avoid using 'float'. Floats lead to fragile CSS that is easy to break if layout changes."
+  },
+  "css.lint.idSelector": {
+    "title": "CSS Lint: ID Selector",
+    "type": "select",
+    "default": "ignore",
+    "enum": ["ignore", "warning", "error"],
+    "description": "Selectors should not contain IDs because these rules are too tightly coupled with the HTML."
+  },
+  "css.lint.boxModel": {
+    "title": "CSS Lint: Box Model",
+    "type": "select",
+    "default": "ignore",
+    "enum": ["ignore", "warning", "error"],
+    "description": "Do not use width or height when using padding or border."
+  },
+  "css.lint.importStatement": {
+    "title": "CSS Lint: Import Statement",
+    "type": "select",
+    "default": "ignore",
+    "enum": ["ignore", "warning", "error"],
+    "description": "Import statements do not load in parallel."
+  },
+  "css.lint.fontFaceProperties": {
+    "title": "CSS Lint: @font-face Properties",
+    "type": "select",
+    "default": "warning",
+    "enum": ["ignore", "warning", "error"],
+    "description": "@font-face rule must define 'src' and 'font-family' properties."
+  },
+  "css.lint.hexColorLength": {
+    "title": "CSS Lint: Hex Color Length",
+    "type": "select",
+    "default": "error",
+    "enum": ["ignore", "warning", "error"],
+    "description": "Hex colors must consist of three, four, six, or eight hex numbers."
+  },
+  "css.lint.argumentsInColorFunction": {
+    "title": "CSS Lint: Arguments In Color Function",
+    "type": "select",
+    "default": "error",
+    "enum": ["ignore", "warning", "error"],
+    "description": "Invalid number of parameters in rgb()/hsl()/etc."
+  },
+  "css.lint.unknownVendorSpecificProperties": {
+    "title": "CSS Lint: Unknown Vendor-Specific Properties",
+    "type": "select",
+    "default": "ignore",
+    "enum": ["ignore", "warning", "error"],
+    "description": "Unknown vendor-specific property."
+  },
+  "css.lint.propertyIgnoredDueToDisplay": {
+    "title": "CSS Lint: Property Ignored Due To Display",
+    "type": "select",
+    "default": "warning",
+    "enum": ["ignore", "warning", "error"],
+    "description": "Property is ignored due to the display value (e.g. width on display: inline)."
+  },
+  "css.lint.ieHack": {
+    "title": "CSS Lint: IE Hack",
+    "type": "select",
+    "default": "ignore",
+    "enum": ["ignore", "warning", "error"],
+    "description": "IE hacks are only necessary when supporting IE7 and older."
+  },
+  "css.lint.unknownAtRules": {
+    "title": "CSS Lint: Unknown At-Rules",
+    "type": "select",
+    "default": "warning",
+    "enum": ["ignore", "warning", "error"],
+    "description": "Unknown at-rule."
+  },
+  "css.lint.validProperties": {
+    "title": "CSS Lint: Valid Properties Whitelist",
+    "type": "array",
+    "default": [],
+    "description": "A list of property names that are not validated against the unknownProperties rule."
   }
 }
