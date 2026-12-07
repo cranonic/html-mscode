@@ -2,7 +2,7 @@
   "id": "language-support.html",
   "name": "HTML & CSS",
   "description": "Complete HTML5, CSS, SCSS & Less language support — completions, HTML-linked selector intelligence, MDN hover + specificity, color picker & format switcher, lint diagnostics, quick fixes, Emmet (HTML & CSS), formatting, navigation, and embedded <style> / style=\"...\" support.",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "category": "Language Support",
   "tags": ["html", "html5", "css", "scss", "less", "web", "emmet", "intellisense", "lsp"],
   "activates": ["html", "css", "scss", "less"],
@@ -56,6 +56,21 @@
       }
     ],
     "commands": [
+      {
+        "id": "html.lspActions",
+        "title": "HTML & CSS: Language Server Controls",
+        "icon": "code"
+      },
+      {
+        "id": "html.startLanguageServer",
+        "title": "HTML & CSS: Start Language Server",
+        "icon": "play"
+      },
+      {
+        "id": "html.stopLanguageServer",
+        "title": "HTML & CSS: Stop Language Server",
+        "icon": "debug-stop"
+      },
       {
         "id": "html.restartLanguageServer",
         "title": "HTML & CSS: Restart Language Server",

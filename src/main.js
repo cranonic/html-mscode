@@ -160,6 +160,102 @@ export function activate(context) {
     console.log('[HTML & CSS] Activating — Web Worker + Terminal LSP + HTML/CSS Emmet…');
     registerWebServers(context);
 
+    const webWhen =
+        "activeTabType == 'code' && editorLangId == 'html' || " +
+        "activeTabType == 'code' && editorLangId == 'css' || " +
+        "activeTabType == 'code' && editorLangId == 'scss' || " +
+        "activeTabType == 'code' && editorLangId == 'less'";
+
+    const webBadge = (langId) => {
+        if (langId === 'css') return 'CSS';
+        if (langId === 'scss') return 'SCSS';
+        if (langId === 'less') return 'LESS';
+        return 'HTML';
+    };
+
+    const statusBar = window.statusBar?.registerItem?.({
+        id: 'html-lsp-status',
+        alignment: 'right',
+        priority: 54,
+        label: '{HTML}',
+        tooltip: 'HTML / CSS Language Server',
+        when: webWhen,
+        command: 'html.lspActions',
+    });
+    if (statusBar) context.subscriptions.push(statusBar);
+
+    const onLspStatusChanged = (ev) => {
+        const detail = ev?.detail;
+        if (!detail || !WEB_LANGS.includes(detail.languageId)) return;
+        const badge = webBadge(detail.languageId);
+        if (detail.state === 'starting') {
+            statusBar?.update?.({
+                label: `{${badge}} Starting…`,
+                icon: 'sync',
+                spin: true,
+                color: undefined,
+                tooltip: `Starting ${badge} Language Server…`,
+            });
+        } else if (detail.state === 'stopped') {
+            statusBar?.update?.({
+                label: `{${badge}} Off`,
+                icon: 'debug-stop',
+                spin: false,
+                color: undefined,
+                tooltip: `${badge} Language Server Stopped (Click for options)`,
+            });
+        } else if (detail.state === 'error') {
+            statusBar?.update?.({
+                label: `{${badge}} Error`,
+                icon: 'error',
+                spin: false,
+                color: 'var(--ms-error, #f14c4c)',
+                tooltip: detail.detail || `${badge} Language Server Error`,
+            });
+        } else {
+            statusBar?.update?.({
+                label: `{${badge}}`,
+                icon: undefined,
+                spin: false,
+                color: undefined,
+                tooltip: detail.detail || `${badge} Language Server Ready`,
+            });
+        }
+    };
+
+    if (typeof globalThis.window !== 'undefined' && typeof globalThis.window.addEventListener === 'function') {
+        globalThis.window.addEventListener('ms-lsp-status-changed', onLspStatusChanged);
+        context.subscriptions.push({
+            dispose: () => globalThis.window.removeEventListener('ms-lsp-status-changed', onLspStatusChanged),
+        });
+    }
+
+    const startServer = () => {
+        registerWebServers(context);
+        try {
+            if (typeof globalThis.window !== 'undefined') {
+                globalThis.window.dispatchEvent(
+                    new CustomEvent('ms-lsp-start', { detail: { langs: WEB_LANGS } }),
+                );
+            }
+        } catch (_) {}
+        window.showInformationMessage('HTML & CSS language server starting…');
+    };
+
+    const stopServer = () => {
+        try {
+            if (typeof lsp.stopServer === 'function') {
+                for (const lang of WEB_LANGS) lsp.stopServer(lang);
+            }
+            if (typeof globalThis.window !== 'undefined') {
+                globalThis.window.dispatchEvent(
+                    new CustomEvent('ms-lsp-stop', { detail: { langs: WEB_LANGS } }),
+                );
+            }
+        } catch (_) {}
+        window.showInformationMessage('HTML & CSS language server stopped.');
+    };
+
     const restartServer = () => {
         try {
             if (typeof lsp.stopServer === 'function') {
@@ -181,6 +277,8 @@ export function activate(context) {
         window.showInformationMessage('HTML & CSS language server restarting…');
     };
 
+    const startHtmlCmd = commands.registerCommand('html.startLanguageServer', startServer);
+    const stopHtmlCmd = commands.registerCommand('html.stopLanguageServer', stopServer);
     const restartHtmlCmd = commands.registerCommand('html.restartLanguageServer', restartServer);
     const restartCssCmd = commands.registerCommand('css.restartLanguageServer', restartServer);
 
@@ -205,13 +303,59 @@ export function activate(context) {
         );
     });
 
+    const lspActionsCmd = commands.registerCommand('html.lspActions', async () => {
+        const cfg = workspace?.getConfiguration?.('html');
+        const mode = cfg?.get?.('server.mode', 'web-worker') || 'web-worker';
+        const picked = await window.showQuickPick?.(
+            [
+                {
+                    id: 'restart',
+                    label: 'Restart HTML/CSS Server',
+                    leftIcon: 'refresh',
+                    description: `Current mode: ${mode}`,
+                },
+                {
+                    id: 'start',
+                    label: 'Start HTML/CSS Server',
+                    leftIcon: 'play',
+                    description: 'Start or resume HTML/CSS language server',
+                },
+                {
+                    id: 'stop',
+                    label: 'Stop HTML/CSS Server',
+                    leftIcon: 'debug-stop',
+                    description: 'Stop active HTML/CSS language server',
+                },
+                {
+                    id: 'mode',
+                    label: 'Switch Server Mode',
+                    leftIcon: 'arrow-swap',
+                    description: mode === 'terminal' ? 'Switch to Web Worker' : 'Switch to Terminal',
+                },
+            ],
+            { placeHolder: 'HTML / CSS Language Server' },
+        );
+        if (!picked) return;
+        const cmdMap = {
+            restart: 'html.restartLanguageServer',
+            start: 'html.startLanguageServer',
+            stop: 'html.stopLanguageServer',
+            mode: 'html.selectServerMode',
+        };
+        const cmdId = cmdMap[picked.id];
+        if (cmdId) void commands.executeCommand(cmdId);
+    });
+
     const emmetCmd = commands.registerCommand('html.expandEmmet', runExpandEmmet);
     const emmetAlias = commands.registerCommand('editor.emmet.action.expandAbbreviation', runExpandEmmet);
 
     context.subscriptions.push(
+        startHtmlCmd,
+        stopHtmlCmd,
         restartHtmlCmd,
         restartCssCmd,
         selectModeCmd,
+        lspActionsCmd,
         emmetCmd,
         emmetAlias,
     );
