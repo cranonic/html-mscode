@@ -1,6 +1,6 @@
-# HTML & CSS Language Support
+# HTML & CSS Language Support for MS Code
 
-  HTML5, CSS, SCSS, and Less language support for Mono Studio IDE.
+Full VS Code–grade HTML5, CSS, SCSS, and Less language support for MS Code.
 
 ## Features
 

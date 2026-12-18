@@ -143,6 +143,7 @@ export function resolveWebOptions(settings) {
         'html.emmet.enabled': get('html.emmet.enabled', true),
         'css.htmlSelectorSuggestions': get('css.htmlSelectorSuggestions', true),
         'html.trace.server': get('html.trace.server', 'off'),
+        'html.completion.engine': get('html.completion.engine', 'auto'),
 
         initializationOptions: {
             html: htmlConfig,
@@ -151,6 +152,7 @@ export function resolveWebOptions(settings) {
             less: lessConfig,
             'html.emmet.enabled': get('html.emmet.enabled', true),
             'css.htmlSelectorSuggestions': get('css.htmlSelectorSuggestions', true),
+            'html.completion.engine': get('html.completion.engine', 'auto'),
             embeddedLanguages: { css: true, javascript: true },
             provideFormatter: true,
         },
